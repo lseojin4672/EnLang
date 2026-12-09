@@ -47,7 +47,7 @@ function start({ units, adventure = [] }, layout) {
   const heartButton = find('hearts');
 
   function refillText(heartState) {
-    if (heartState.next === null) return '하트가 모두 찼어요.';
+    if (heartState.next === null) return '하트 완충';
     const seconds = Math.max(0, Math.ceil((heartState.next - Date.now()) / 1000));
     return '다음 하트까지 ' + Math.floor(seconds / 60) + '분 ' + String(seconds % 60).padStart(2, '0') + '초';
   }
@@ -71,7 +71,7 @@ function start({ units, adventure = [] }, layout) {
     updateLessonHearts = null;
     const timer = element('p', '', refillText(Learning.hearts()));
     timer.dataset.heartTimer = '';
-    openDialog('하트', element('p', '', '오답마다 하트가 하나 줄어요. 10분마다 하나씩, 최대 5개까지 채워져요.'), timer);
+    openDialog('하트', element('p', '', '오답마다 하트가 줄어요. 10분마다 하나씩, 최대 5개까지 채워져요.'), timer);
   });
 
   lessonScreen.addEventListener('keydown', event => {
@@ -217,10 +217,10 @@ function start({ units, adventure = [] }, layout) {
         const accuracy = Math.round(firstCorrect / questions.length * 100);
         const earned = Learning.complete(lessons, index);
         body.replaceChildren(
-          element('h3', '', '걸음을 마쳤어요!'),
+          element('h3', '', '걸음 완료!'),
           element('p', '', '걸린 시간 ' + duration),
           element('p', '', '첫 시도 정답률 ' + accuracy + '% (' + firstCorrect + ' / ' + questions.length + ')'),
-          element('p', '', earned ? '경험치 +' + lesson.xp : '모든 문제를 풀었어요.')
+          element('p', '', earned ? '경험치 +' + lesson.xp : '모든 문제 완료')
         );
         step.textContent = questions.length + ' / ' + questions.length;
         submit.lastElementChild.textContent = '완료';
@@ -254,8 +254,8 @@ function start({ units, adventure = [] }, layout) {
       hint.setAttribute('aria-controls', hintText.id);
       hint.setAttribute('aria-expanded', String(answer.hint));
       const feedback = element('p', '', answer.correct === null ? '' : answer.correct
-        ? '정답이에요! 앞으로나 제출을 누르면 다음 문제로 넘어가요.'
-        : '하트가 하나 줄었어요. 이 문제는 뒤에서 다시 풀어요.');
+        ? '정답입니다! 제출을 누르면 다음 문제로 넘어갑니다.'
+        : '오답입니다! 잠시 후에 다시 만나요!');
       feedback.setAttribute('role', 'status');
       body.replaceChildren(heading, response.group, hintText, feedback, wait);
       refreshHearts();
@@ -276,7 +276,7 @@ function start({ units, adventure = [] }, layout) {
       submit.disabled = !finished && (graded ? forward.disabled : empty || !ready(answer));
       response.update(empty || graded);
       wait.hidden = finished || !empty;
-      if (empty) wait.textContent = '하트를 채우면 다시 풀 수 있어요. ' + refillText(heartState);
+      if (empty) wait.textContent = '하트 충전 후 풀 수 있어요. ' + refillText(heartState);
     };
     find('lesson-screen-title').textContent = lesson.title;
     for (const [control, asset] of [[back, 'previous.svg'], [forward, 'next.svg'], [hint, 'hint.svg'], [submit, 'submit.svg']]) {
@@ -300,11 +300,11 @@ function start({ units, adventure = [] }, layout) {
     const lesson = lessons[index];
     const state = Learning.progress(lessons).status(index);
     if (state === 'locked') {
-      openDialog(lesson.title, element('p', '', '‘' + lessons[index - 1].title + '’ 걸음을 먼저 완료해 주세요.'));
+      openDialog(lesson.title, element('p', '', '‘' + lessons[index - 1].title + '’ 걸음을 먼저 완료해 주세요'));
       return;
     }
     if (!lesson.questions.length) {
-      openDialog(lesson.title, element('p', '', '등록된 문제가 없어요.'));
+      openDialog(lesson.title, element('p', '', '등록된 문제 없음'));
       return;
     }
     showFullLesson(lessons, index);
@@ -356,7 +356,7 @@ function start({ units, adventure = [] }, layout) {
     const locked = region.unit > currentUnit;
     find('region-title').textContent = locked ? yardName(region.unit) : region.places.join(', ');
     find('region-description').textContent = locked
-      ? yardName(region.unit) + '이 열리면 탐험할 수 있어요.'
+      ? yardName(region.unit) + '이 열리면 탐험할 수 있습니다'
       : region.description;
     find('region-learn').hidden = !locked;
   }
@@ -427,7 +427,7 @@ function start({ units, adventure = [] }, layout) {
     find('next-unit').hidden = !next;
     find('next-lock').hidden = nextOpen;
     find('next').textContent = next ? yardName(next.number) + ' · ' + next.title : '';
-    find('next-status').textContent = nextOpen ? '다음 마당이 열렸어요.' : '이 마당의 모든 걸음을 마치면 열려요.';
+    find('next-status').textContent = nextOpen ? '다음 마당이 열렸습니다.' : '이 마당의 모든 걸음을 마치면 열립니다.';
     const nextLink = find('next-link');
     nextLink.hidden = !nextOpen;
     if (nextOpen) nextLink.href = unitHref(next);
@@ -467,7 +467,7 @@ function start({ units, adventure = [] }, layout) {
     find('history-list').replaceChildren(...(total.completed.length
       ? [...total.completed].sort((a, b) => total.date(b.id).localeCompare(total.date(a.id))).map(lesson =>
         element('div', 'record', lesson.title + ' · 경험치 +' + lesson.xp + ' · ' + dateFormat.format(new Date(total.date(lesson.id)))))
-      : [element('p', '', '아직 완료한 걸음이 없어요.')]));
+      : [element('p', '', '아직 완료한 걸음이 없습니다.')]));
   }
 
   function renderRoute() {
@@ -482,7 +482,7 @@ function start({ units, adventure = [] }, layout) {
     } else if (requested || hash === '#/units') {
       page = 'units';
       if (requested) {
-        routeMessage = index < 0 ? '해당 마당을 찾을 수 없어요.' : '앞 마당을 먼저 마쳐 주세요.';
+        routeMessage = index < 0 ? '해당 마당을 찾을 수 없습니다.' : '앞 마당을 먼저 마쳐 주세요.';
         history.replaceState(null, '', '#/units');
       }
     } else {
@@ -506,7 +506,7 @@ function start({ units, adventure = [] }, layout) {
   window.addEventListener('hashchange', renderRoute);
   find('settings').addEventListener('click', () => openDialog('설정',
     element('p', '', '학습 언어 · 제주어'),
-    element('p', '', '학습 기록은 이 브라우저에 저장돼요.')));
+    element('p', '', '학습 기록은 이 브라우저에 저장됩니다.')));
   window.addEventListener('storage', () => { render(); refreshHearts(); });
   window.addEventListener('pageshow', refreshHearts);
   setInterval(refreshHearts, 1000);
@@ -528,6 +528,6 @@ Promise.all([getData('content'), getData('layout')])
   .catch(() => {
     find('learn').hidden = true;
     find('error').hidden = false;
-    find('error').textContent = '학습 데이터를 열 수 없어요. 웹에서 다시 열거나 동봉된 미리보기 HTML을 사용해 주세요.';
+    find('error').textContent = '학습 데이터를 열 수 없습니다. 웹에서 다시 열거나 동봉된 미리보기 HTML을 사용해 주세요.';
     nav.forEach(control => { control.disabled = true; });
   });
