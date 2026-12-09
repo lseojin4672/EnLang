@@ -71,7 +71,7 @@ function start({ units, adventure = [] }, layout) {
     updateLessonHearts = null;
     const timer = element('p', '', refillText(Learning.hearts()));
     timer.dataset.heartTimer = '';
-    openDialog('하트', element('p', '', '오답마다 하트가 줄어요. 10분마다 하나씩, 최대 5개까지 채워져요.'), timer);
+    openDialog('하트', element('p', '', '오답마다 하트가 줍니다. 10분마다 하나씩, 최대 5개까지 채워집니다.'), timer);
   });
 
   lessonScreen.addEventListener('keydown', event => {
