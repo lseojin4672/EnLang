@@ -85,6 +85,8 @@ dialog h2 { padding-right: 3rem; margin: .45rem 0 1.2rem; }
 .close { float: right; }
 #dialog-body { display: grid; gap: .65rem; clear: both; }
 #dialog-body p { margin: .25rem 0; line-height: 1.5; }
+.developer-form { display: grid; gap: .65rem; }
+.developer-form input { width: 100%; min-width: 0; font: inherit; }
 .action, .option { text-align: start; border: 1px solid var(--line); border-radius: .8rem; padding: .75rem 1rem; min-height: 44px; background: #fff; color: inherit; }
 .action { background: var(--green); color: #fff; }
 .option[aria-pressed="true"] { border-color: var(--green); background: #e2f0df; }

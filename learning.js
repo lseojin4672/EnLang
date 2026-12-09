@@ -2,9 +2,23 @@
 
 const Learning = (() => {
   const key = 'enlang.progress.v1';
+  const developerKey = 'enlang.developer.v1';
   let memory = {};
+  let developerMode = false;
 
   let storageAvailable = true;
+
+  try {
+    developerMode = sessionStorage.getItem(developerKey) === 'true';
+  } catch {}
+
+  function setDeveloperMode(enabled) {
+    developerMode = enabled;
+    try {
+      if (enabled) sessionStorage.setItem(developerKey, 'true');
+      else sessionStorage.removeItem(developerKey);
+    } catch {}
+  }
 
   function read() {
     if (!storageAvailable) return memory;
@@ -25,14 +39,14 @@ const Learning = (() => {
       date: id => saved[id],
       status(index) {
         if (completed.includes(lessons[index])) return 'complete';
-        if (index === 0 || completed.includes(lessons[index - 1])) return 'available';
+        if (developerMode || index === 0 || completed.includes(lessons[index - 1])) return 'available';
         return 'locked';
       }
     };
   }
 
   function complete(lessons, index) {
-    if (progress(lessons).status(index) !== 'available') return false;
+    if (developerMode || progress(lessons).status(index) !== 'available') return false;
     memory = { ...read(), [lessons[index].id]: new Date().toISOString() };
     try {
       localStorage.setItem(key, JSON.stringify(memory));
@@ -48,6 +62,7 @@ const Learning = (() => {
   let heartMemory = { count: heartMax, next: null };
 
   function hearts(now = Date.now()) {
+    if (developerMode) return { count: heartMax, next: null };
     let saved = heartMemory;
     if (storageAvailable) {
       try {
@@ -65,7 +80,7 @@ const Learning = (() => {
 
   function spendHeart(now = Date.now()) {
     const current = hearts(now);
-    if (!current.count) return current;
+    if (developerMode || !current.count) return current;
     heartMemory = { count: current.count - 1, next: current.next ?? now + heartInterval };
     if (storageAvailable) {
       try {
@@ -77,5 +92,5 @@ const Learning = (() => {
     return heartMemory;
   }
 
-  return { progress, complete, hearts, spendHeart, heartMax };
+  return { progress, complete, hearts, spendHeart, heartMax, isDeveloperMode: () => developerMode, setDeveloperMode };
 })();

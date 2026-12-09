@@ -40,7 +40,7 @@ function start({ units, adventure = [] }, layout) {
   let routeMessage = '';
   const pages = ['learn', 'units', 'review', 'history'];
   const unitHref = unit => '#/unit/' + unit.number;
-  const canEnter = (index, progress) => units.slice(0, index)
+  const canEnter = (index, progress) => Learning.isDeveloperMode() || units.slice(0, index)
     .every(unit => unit.lessons.every(lesson => progress.completed.includes(lesson)));
 
   let updateLessonHearts;
@@ -71,7 +71,10 @@ function start({ units, adventure = [] }, layout) {
     updateLessonHearts = null;
     const timer = element('p', '', refillText(Learning.hearts()));
     timer.dataset.heartTimer = '';
-    openDialog('하트', element('p', '', '오답마다 하트가 줍니다. 10분마다 하나씩, 최대 5개까지 채워집니다.'), timer);
+    const description = Learning.isDeveloperMode()
+      ? '개발자 모드에서는 하트가 줄어들지 않아요.'
+      : '오답마다 하트가 줍니다. 10분마다 하나씩, 최대 5개까지 채워집니다.';
+    openDialog('하트', element('p', '', description), timer);
   });
 
   lessonScreen.addEventListener('keydown', event => {
@@ -500,13 +503,61 @@ function start({ units, adventure = [] }, layout) {
     window.scrollTo(0, 0);
   }
 
+  function showDeveloper() {
+    if (Learning.isDeveloperMode()) {
+      const disable = button('개발자 모드 끄기', 'action', () => {
+        Learning.setDeveloperMode(false);
+        const progress = Learning.progress(allLessons);
+        if (!canEnter(unitIndex, progress)) {
+          unitIndex = units.findLastIndex((unit, index) => canEnter(index, progress));
+          path.replaceChildren();
+          if (page === 'learn') history.replaceState(null, '', unitHref(units[unitIndex]));
+        }
+        renderRoute();
+        refreshHearts();
+      });
+      openDialog('개발자', element('p', '', '모든 마당과 걸음, 제주 모험 구역이 열려 있어요. 하트는 줄지 않고 풀이 결과는 학습 기록에 저장되지 않아요.'), disable);
+      disable.focus();
+      return;
+    }
+
+    const form = element('form', 'developer-form');
+    const label = element('label', '', '개발자 코드');
+    const code = element('input', 'option');
+    code.id = label.htmlFor = 'developer-code';
+    code.type = 'password';
+    code.required = true;
+    code.autocomplete = 'off';
+    code.setAttribute('autocapitalize', 'none');
+    const submit = element('button', 'action', '켜기');
+    submit.type = 'submit';
+    const feedback = element('p');
+    feedback.setAttribute('role', 'status');
+    form.append(label, code, submit, feedback);
+    form.addEventListener('submit', event => {
+      event.preventDefault();
+      if (code.value.trim() !== 'gaebalja') {
+        feedback.textContent = '개발자 코드가 맞지 않아요.';
+        code.focus();
+        return;
+      }
+      Learning.setDeveloperMode(true);
+      render();
+      refreshHearts();
+      showDeveloper();
+    });
+    openDialog('개발자', form);
+    code.focus();
+  }
+
   nav.forEach(control => control.addEventListener('click', () => {
     location.hash = control.dataset.page === 'learn' ? unitHref(units[unitIndex]) : '#/' + control.dataset.page;
   }));
   window.addEventListener('hashchange', renderRoute);
   find('settings').addEventListener('click', () => openDialog('설정',
     element('p', '', '학습 언어 · 제주어'),
-    element('p', '', '학습 기록은 이 브라우저에 저장됩니다.')));
+    element('p', '', '학습 기록은 이 브라우저에 저장됩니다.'),
+    button('개발자', 'option', showDeveloper)));
   window.addEventListener('storage', () => { render(); refreshHearts(); });
   window.addEventListener('pageshow', refreshHearts);
   setInterval(refreshHearts, 1000);
