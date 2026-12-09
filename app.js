@@ -73,7 +73,7 @@ function start({ units, adventure = [] }, layout) {
     timer.dataset.heartTimer = '';
     const description = Learning.isDeveloperMode()
       ? '개발자 모드에서는 하트가 줄어들지 않아요.'
-      : '오답마다 하트가 줍니다. 10분마다 하나씩, 최대 5개까지 채워집니다.';
+      : '오답마다 하트 수가 차감됩니다.';
     openDialog('하트', element('p', '', description), timer);
   });
 
@@ -111,7 +111,7 @@ function start({ units, adventure = [] }, layout) {
       group.append(labels, grid);
       return { group, update(disabled) {
         const instruction = attempt.matchLeft >= 0
-          ? '“' + question.left[attempt.matchLeft] + '”의 뜻을 골라 보세요.'
+          ? '“' + question.left[attempt.matchLeft] + '”의 뜻을 고르세요.'
           : '왼쪽 낱말을 누르고 오른쪽에서 뜻을 고르세요.';
         if (labels.textContent !== instruction) labels.textContent = instruction;
         left.forEach((control, i) => {
@@ -257,7 +257,7 @@ function start({ units, adventure = [] }, layout) {
       hint.setAttribute('aria-controls', hintText.id);
       hint.setAttribute('aria-expanded', String(answer.hint));
       const feedback = element('p', '', answer.correct === null ? '' : answer.correct
-        ? '정답입니다! 제출을 누르면 다음 문제로 넘어갑니다.'
+        ? '정답입니다!'
         : '오답입니다! 잠시 후에 다시 만나요!');
       feedback.setAttribute('role', 'status');
       body.replaceChildren(heading, response.group, hintText, feedback, wait);
@@ -555,8 +555,8 @@ function start({ units, adventure = [] }, layout) {
   }));
   window.addEventListener('hashchange', renderRoute);
   find('settings').addEventListener('click', () => openDialog('설정',
-    element('p', '', '학습 언어 · 제주어'),
-    element('p', '', '학습 기록은 이 브라우저에 저장됩니다.'),
+    element('p', '', '학습 언어 : 제주어'),
+    element('p', '', '학습 기록은 브라우저에 쿠키를 통해 저장됩니다.'),
     button('개발자', 'option', showDeveloper)));
   window.addEventListener('storage', () => { render(); refreshHearts(); });
   window.addEventListener('pageshow', refreshHearts);
