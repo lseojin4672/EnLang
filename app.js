@@ -303,6 +303,10 @@ function start({ units, adventure = [] }, layout) {
       openDialog(lesson.title, element('p', '', '‘' + lessons[index - 1].title + '’ 걸음을 먼저 완료해 주세요.'));
       return;
     }
+    if (!lesson.questions.length) {
+      openDialog(lesson.title, element('p', '', '등록된 문제가 없어요.'));
+      return;
+    }
     showFullLesson(lessons, index);
   }
 
@@ -514,7 +518,7 @@ function start({ units, adventure = [] }, layout) {
 async function getData(name) {
   const embedded = find(name + '-data');
   if (embedded) return JSON.parse(embedded.textContent);
-  const response = await fetch('./' + name + '.json?v=question-types');
+  const response = await fetch('./' + name + '.json?v=dummy-yard');
   if (!response.ok) throw new Error(name);
   return response.json();
 }

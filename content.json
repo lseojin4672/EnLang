@@ -1636,6 +1636,19 @@
           "id": "lesson-5-6",
           "title": "제주어답게 말하기 복습",
           "xp": 10,
+          "questions": []
+        }
+      ]
+    },
+    {
+      "number": 6,
+      "title": "더미데이터 마당",
+      "description": "",
+      "lessons": [
+        {
+          "id": "lesson-6-1",
+          "title": "더미용 걸음",
+          "xp": 0,
           "questions": [
             {
               "question": "제주어 ‘푸더지질랑 말앙 옵서.’의 뜻으로 알맞은 것은?",
